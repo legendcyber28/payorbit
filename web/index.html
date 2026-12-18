@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PayOrbit - milestone escrow on Stellar</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header>
+  <h1>PayOrbit</h1>
+  <p class="tag">Milestone escrow for freelance work, settled on Stellar.</p>
+  <p class="net" id="net">loading network…</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>New deal</h2>
+    <form id="deal-form">
+      <label>Freelancer Stellar address
+        <input name="freelancer" id="freelancer" placeholder="G..." required />
+      </label>
+      <div id="milestones">
+        <div class="milestone-row">
+          <input name="title" placeholder="Milestone title" required />
+          <input name="amount" type="number" min="1" step="1" placeholder="XLM" required />
+          <input name="dueDate" type="date" required />
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="add-milestone" class="ghost">+ Add milestone</button>
+        <button type="submit">Lock funds in escrow</button>
+      </div>
+      <p class="hint">Each milestone is a Stellar claimable balance: the freelancer can claim it at any time, and the client can take it back only after the due date plus 24 hours.</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Deals</h2>
+    <div id="deals" class="deals"></div>
+  </section>
+</main>
+<footer>
+  <p>Testnet only. Funds are test XLM. Built on Stellar claimable balances.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

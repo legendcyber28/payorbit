@@ -1,0 +1,20 @@
+{
+  "name": "payorbit",
+  "version": "0.1.0",
+  "description": "Milestone escrow for cross-border freelance payments on Stellar",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node src/app.js",
+    "demo": "node scripts/demo.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
