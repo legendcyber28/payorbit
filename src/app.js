@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { config } from './config.js';
-import { validateDealInput } from './validate.js';
+import { validateDealInput, validateGraceHours, validateRecordedDeal } from './validate.js';
 import { getDeal, listDeals, newId, saveDeal } from './store.js';
 import {
   balanceIdFromTx,
@@ -79,12 +79,14 @@ app.post('/api/deals', async (req, res, next) => {
       milestones: [],
     };
 
+    const grace = req.body.graceHours === undefined ? undefined : validateGraceHours(req.body.graceHours).hours;
     for (const m of req.body.milestones) {
       const locked = await lockMilestone({
         clientKeypair: client,
         freelancerPublic: req.body.freelancer,
         amount: m.amount,
         dueDate: m.dueDate,
+        graceHours: grace,
       });
       const balanceId = await balanceIdFromTx(locked.hash);
       deal.milestones.push({
@@ -101,6 +103,49 @@ app.post('/api/deals', async (req, res, next) => {
       });
     }
 
+    deal.graceHours = grace ?? config.reclaimGraceHours;
+    await saveDeal(deal);
+    res.status(201).json({ deal });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+/**
+ * Store a deal the browser already built and signed with Freighter.
+ * The server never sees a secret key on this path; it only checks the shape of what
+ * the page reports and keeps it so the UI can render the deal later.
+ */
+app.post('/api/deals/record', async (req, res, next) => {
+  try {
+    const errors = validateRecordedDeal(req.body);
+    if (errors.length) return res.status(400).json({ errors });
+
+    const grace = req.body.graceHours === undefined
+      ? config.reclaimGraceHours
+      : validateGraceHours(req.body.graceHours).hours;
+
+    const deal = {
+      id: newId(),
+      createdAt: new Date().toISOString(),
+      client: req.body.client,
+      freelancer: req.body.freelancer,
+      graceHours: grace,
+      signingMode: 'wallet',
+      milestones: req.body.milestones.map((m) => ({
+        id: newId('ms'),
+        title: m.title.trim(),
+        amount: String(m.amount),
+        dueDate: new Date(m.dueDate).toISOString(),
+        balanceId: m.balanceId,
+        lockTx: m.lockTx,
+        lockExplorer: explorerLink('tx', m.lockTx),
+        balanceExplorer: explorerLink('claimable-balance', m.balanceId),
+        status: 'locked',
+        claimedBy: null,
+      })),
+    };
     await saveDeal(deal);
     res.status(201).json({ deal });
   } catch (err) {

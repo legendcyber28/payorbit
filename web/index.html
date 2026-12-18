@@ -17,9 +17,22 @@
   <section class="card">
     <h2>New deal</h2>
     <form id="deal-form">
+      <div class="row mode">
+        <label class="inline">
+          <input type="checkbox" id="wallet-mode" />
+          Sign with my wallet (Freighter)
+        </label>
+        <span class="hint" id="wallet-state">wallet not connected</span>
+      </div>
+
       <label>Freelancer Stellar address
         <input name="freelancer" id="freelancer" placeholder="G..." required />
       </label>
+
+      <label>Reclaim window after a milestone's due date (hours)
+        <input name="graceHours" id="graceHours" type="number" min="1" max="168" step="1" value="24" required />
+      </label>
+
       <div id="milestones">
         <div class="milestone-row">
           <input name="title" placeholder="Milestone title" required />
@@ -29,9 +42,9 @@
       </div>
       <div class="row">
         <button type="button" id="add-milestone" class="ghost">+ Add milestone</button>
-        <button type="submit">Lock funds in escrow</button>
+        <button type="submit" id="submit-deal">Lock funds in escrow</button>
       </div>
-      <p class="hint">Each milestone is a Stellar claimable balance: the freelancer can claim it at any time, and the client can take it back only after the due date plus 24 hours.</p>
+      <p class="hint">Each milestone is a Stellar claimable balance: the freelancer can claim it at any time, and the client can take it back only after the due date plus the reclaim window you set here.</p>
     </form>
   </section>
 
@@ -43,6 +56,6 @@
 <footer>
   <p>Testnet only. Funds are test XLM. Built on Stellar claimable balances.</p>
 </footer>
-<script src="/app.js"></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

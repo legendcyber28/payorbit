@@ -85,7 +85,8 @@ npm test         # input validation and predicate maths
 | GET | `/api/config` | client and freelancer public keys in use |
 | GET | `/api/deals` | all deals |
 | GET | `/api/deals/:id` | one deal, with milestone state refreshed from Horizon |
-| POST | `/api/deals` | `{ freelancer, milestones: [{ title, amount, dueDate }] }`, locks funds |
+| POST | `/api/deals` | `{ freelancer, milestones: [{ title, amount, dueDate }], graceHours? }`, locks funds with the server key |
+| POST | `/api/deals/record` | a deal the browser already signed: `{ client, freelancer, graceHours?, milestones: [{ title, amount, dueDate, lockTx, balanceId }] }` |
 | POST | `/api/deals/:id/milestones/:milestoneId/claim` | freelancer claims a milestone |
 | POST | `/api/deals/:id/milestones/:milestoneId/reclaim` | client reclaims after the due date |
 
@@ -96,12 +97,17 @@ refreshing state from Horizon, input validation, and the demo script.
 
 Not finished:
 
-- Keys are server-side in `.env` for this demo. A real version signs from the browser with Freighter
-  so the server never holds a secret. The API shape already takes the two roles apart, so this is the
-  next change.
+- Two signing modes. `scripts/demo.js` and the default form use server-side keys from `.env` so the
+  flow can run unattended. Tick "Sign with my wallet (Freighter)" and the page builds each claimable
+  balance itself, signs it in the Freighter extension, submits it to Horizon and only then posts the
+  result to `/api/deals/record`; on that path the server never sees a secret. The wallet path needs
+  Freighter installed and set to testnet. It is the one piece I could not exercise end to end without
+  a browser wallet, so treat it as the next thing to verify.
 - Testnet only. Nothing has run on mainnet and no real money is involved.
 - Amounts are native XLM. USDC would need a trustline step per account, which is not built.
-- One reclaim window (24h after the due date). No partial releases, no arbitration.
+- One reclaim window per deal, set in the form (1-168 hours after the due date, default 24). The
+  server clamps it and the same number goes into the claimable balance predicate. No partial
+  releases, no arbitration.
 
 ## Stack
 

@@ -46,11 +46,11 @@ export function claimPredicate() {
  * Lock one milestone amount into a claimable balance.
  * The freelancer can claim immediately; the client can take it back after the due date.
  */
-export async function lockMilestone({ clientKeypair, freelancerPublic, amount, dueDate }) {
+export async function lockMilestone({ clientKeypair, freelancerPublic, amount, dueDate, graceHours }) {
   const account = await server.loadAccount(clientKeypair.publicKey());
   const claimants = [
     new Claimant(freelancerPublic, claimPredicate()),
-    new Claimant(clientKeypair.publicKey(), reclaimPredicate(dueDate)),
+    new Claimant(clientKeypair.publicKey(), reclaimPredicate(dueDate, graceHours)),
   ];
 
   const tx = new TransactionBuilder(account, {
