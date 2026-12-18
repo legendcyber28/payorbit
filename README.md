@@ -45,6 +45,13 @@ Explorer: `https://stellar.expert/explorer/testnet/tx/<hash>`
 Claimable balance id for the demo milestone 1:
 `00000000f16e58d2e27d5f227e8d2653ceb505714e1ff7bb5bdc1d179ba1ddcabe24e935`
 
+## Live demo
+
+https://payorbit-qu11.onrender.com
+
+It runs on a free Render instance, so the first load after a quiet period can take 30-60 seconds while the
+instance wakes up. If the page hangs on the first try, give it a moment and reload.
+
 ## How to run
 
 ```bash
